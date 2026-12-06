@@ -31,7 +31,8 @@ class ProjectList:
     def add(self, raw_path: str) -> tuple[Project, bool]:
         """Add a project. Return it and whether the list changed."""
         path = _resolve_project_path(raw_path)
-        existing = self._projects.get(_path_key(path))
+        key = _path_key(path)
+        existing = self._projects.get(key)
         if existing is not None:
             return existing, False
 
@@ -41,7 +42,7 @@ class ProjectList:
             name=path.name or path.anchor,
         )
         self._next_id += 1
-        self._projects[_path_key(path)] = project
+        self._projects[key] = project
         return project, True
 
 
