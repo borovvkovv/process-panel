@@ -8,4 +8,4 @@ This file must stand alone: copy every shared rule this project needs from Agent
 
 ## Status
 
-No code yet. Description, glossary, and source code come later.
+First version in progress: panel skeleton and project list.
