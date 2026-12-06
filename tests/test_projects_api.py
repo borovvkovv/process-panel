@@ -43,6 +43,21 @@ async def test_adding_same_folder_twice_keeps_one_project(
     assert list_response.json() == [first.json()]
 
 
+async def test_adding_same_folder_in_another_case_keeps_one_project(
+    client: AsyncClient, tmp_path: Path
+) -> None:
+    project_dir = tmp_path / "Shop-Backend"
+    project_dir.mkdir()
+
+    first = await client.post("/api/projects", json={"path": str(project_dir)})
+    second = await client.post("/api/projects", json={"path": str(project_dir).lower()})
+
+    assert second.status_code == 200
+    assert second.json() == first.json()
+    list_response = await client.get("/api/projects")
+    assert list_response.json() == [first.json()]
+
+
 async def test_add_project_with_unknown_path_returns_400(
     client: AsyncClient, tmp_path: Path
 ) -> None:
