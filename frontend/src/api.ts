@@ -1,4 +1,6 @@
+// Mirrors the Project dataclass in src/process_panel/projects.py.
 export interface Project {
+
   id: number
   name: string
   path: string

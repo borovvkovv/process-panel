@@ -90,27 +90,27 @@ def show_folder_dialog() -> str | None:
         dialog = _create_dialog()
         try:
             _check(
-                _SetOptions(_method(dialog, _IFILE_DIALOG_SET_OPTIONS))(
+                _SetOptions(_vtable_entry(dialog, _IFILE_DIALOG_SET_OPTIONS))(
                     dialog,
                     _FOS_PICKFOLDERS | _FOS_FORCEFILESYSTEM | _FOS_PATHMUSTEXIST,
                 ),
                 "Не удалось настроить диалог",
             )
             _check(
-                _SetTitle(_method(dialog, _IFILE_DIALOG_SET_TITLE))(
+                _SetTitle(_vtable_entry(dialog, _IFILE_DIALOG_SET_TITLE))(
                     dialog, _DIALOG_TITLE
                 ),
                 "Не удалось задать заголовок диалога",
             )
             # The dialog has no owner window: an owner from another process can
             # make IFileOpenDialog::Show fail with E_FAIL.
-            result = _Show(_method(dialog, _IMODAL_WINDOW_SHOW))(dialog, None)
+            result = _Show(_vtable_entry(dialog, _IMODAL_WINDOW_SHOW))(dialog, None)
             if _unsigned(result) == _ERROR_CANCELLED:
                 return None
             _check(result, "Не удалось показать диалог")
             return _read_selected_path(dialog)
         finally:
-            _Release(_method(dialog, _IUNKNOWN_RELEASE))(dialog)
+            _Release(_vtable_entry(dialog, _IUNKNOWN_RELEASE))(dialog)
     finally:
         _ole32.CoUninitialize()
 
@@ -135,7 +135,7 @@ def _create_dialog() -> c_void_p:
 def _read_selected_path(dialog: c_void_p) -> str:
     shell_item = c_void_p()
     _check(
-        _GetResult(_method(dialog, _IFILE_DIALOG_GET_RESULT))(
+        _GetResult(_vtable_entry(dialog, _IFILE_DIALOG_GET_RESULT))(
             dialog, byref(shell_item)
         ),
         "Не удалось получить выбранную папку",
@@ -145,7 +145,7 @@ def _read_selected_path(dialog: c_void_p) -> str:
     try:
         name = LPWSTR()
         _check(
-            _GetDisplayName(_method(shell_item, _ISHELL_ITEM_GET_DISPLAY_NAME))(
+            _GetDisplayName(_vtable_entry(shell_item, _ISHELL_ITEM_GET_DISPLAY_NAME))(
                 shell_item, _SIGDN_FILESYSPATH, byref(name)
             ),
             "Не удалось получить путь папки",
@@ -155,10 +155,10 @@ def _read_selected_path(dialog: c_void_p) -> str:
         return name.value
     finally:
         _ole32.CoTaskMemFree(cast(name, c_void_p))
-        _Release(_method(shell_item, _IUNKNOWN_RELEASE))(shell_item)
+        _Release(_vtable_entry(shell_item, _IUNKNOWN_RELEASE))(shell_item)
 
 
-def _method(interface: c_void_p, index: int) -> int:
+def _vtable_entry(interface: c_void_p, index: int) -> int:
     vtable = cast(interface, POINTER(POINTER(c_void_p))).contents
     return int(vtable[index])
 

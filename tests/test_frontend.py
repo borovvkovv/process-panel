@@ -1,8 +1,7 @@
 from pathlib import Path
 
-from httpx import ASGITransport, AsyncClient
-
 from process_panel.app import create_app
+from tests.http_client import open_client
 
 
 async def test_serves_built_frontend(tmp_path: Path) -> None:
@@ -16,8 +15,7 @@ async def test_serves_built_frontend(tmp_path: Path) -> None:
     (assets_dir / "app.js").write_text("console.log('panel')", encoding="utf-8")
 
     app = create_app(frontend_dir=frontend_dir)
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://panel.test") as client:
+    async with open_client(app) as client:
         index = await client.get("/")
         script = await client.get("/assets/app.js")
 
@@ -30,8 +28,7 @@ async def test_serves_built_frontend(tmp_path: Path) -> None:
 
 async def test_missing_built_frontend_returns_503(tmp_path: Path) -> None:
     app = create_app(frontend_dir=tmp_path / "missing-dist")
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://panel.test") as client:
+    async with open_client(app) as client:
         response = await client.get("/")
 
     assert response.status_code == 503
