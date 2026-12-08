@@ -3,7 +3,6 @@ import sys
 
 import pytest
 
-from process_panel import dialog_process
 from process_panel.dialog import parse_dialog_result
 
 
@@ -48,6 +47,8 @@ def test_main_writes_selected_path(
 
     monkeypatch.setattr("tkinter.filedialog.askdirectory", fake_askdirectory)
 
+    from process_panel import dialog_process
+
     exit_code = dialog_process.main(["dialog_process", "Мой заголовок"])
 
     assert exit_code == 0
@@ -62,6 +63,8 @@ def test_main_writes_nothing_when_dialog_is_cancelled(
         return ""
 
     monkeypatch.setattr("tkinter.filedialog.askdirectory", fake_askdirectory)
+
+    from process_panel import dialog_process
 
     exit_code = dialog_process.main(["dialog_process", "Мой заголовок"])
 
