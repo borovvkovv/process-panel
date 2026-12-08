@@ -8,7 +8,7 @@ Process Panel is a local Windows panel for the user's project folders.
 - **Issues.** Track work in the GitHub repo `borovvkovv/process-panel`. Run `gh` inside this repository. Put the issue number in every commit message.
 - **Domain terms.** Read `GLOSSARY.md` before you name a domain concept in code, tests, issues, and documents. Use the glossary term. Skip the words the glossary avoids.
 - **Decisions.** Read the ADRs in `docs/adr/` that touch your area. If your change contradicts one, say so before you code.
-- **Folder picker.** Read `docs/research/0001-folder-picker.md` before you change `src/process_panel/dialog.py`. The project is replacing that ctypes layer.
+- **Folder picker.** Read `docs/research/0001-folder-picker.md` before you change `src/process_panel/dialog.py`. The dialog runs Tk in a short-lived separate process; do not add a COM layer.
 - **Language.** Write project documents and user-facing text in Russian. Write code, docstrings, commit messages, and AGENTS.md in English.
 
 ## Checking the panel
