@@ -7,28 +7,34 @@ from process_panel import dialog_process
 from process_panel.dialog import parse_dialog_result
 
 
+def completed(
+    returncode: int = 0, stdout: bytes = b"", stderr: bytes = b""
+) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.CompletedProcess([], returncode, stdout=stdout, stderr=stderr)
+
+
 def test_returns_selected_path() -> None:
     stdout = "C:/Проекты/Мой проект\n".encode()
 
-    assert parse_dialog_result(0, stdout, b"") == "C:/Проекты/Мой проект"
+    assert parse_dialog_result(completed(stdout=stdout)) == "C:/Проекты/Мой проект"
 
 
 def test_returns_none_when_dialog_is_cancelled() -> None:
-    assert parse_dialog_result(0, b"", b"") is None
+    assert parse_dialog_result(completed()) is None
 
 
 def test_raises_error_when_process_fails() -> None:
     stderr = "Tk не загрузился".encode()
 
     with pytest.raises(OSError) as error:
-        parse_dialog_result(1, b"", stderr)
+        parse_dialog_result(completed(returncode=1, stderr=stderr))
 
     assert "код 1" in str(error.value)
     assert "Tk не загрузился" in str(error.value)
 
 
 def test_strips_trailing_line_break() -> None:
-    assert parse_dialog_result(0, b"C:/work\r\n", b"") == "C:/work"
+    assert parse_dialog_result(completed(stdout=b"C:/work\r\n")) == "C:/work"
 
 
 def test_main_writes_selected_path(
