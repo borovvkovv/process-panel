@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 
-from .dialog import FolderPicker, WindowsFolderPicker
+from .dialog import FolderPicker, TkFolderPicker
 from .frontend import mount_frontend
 from .projects import InvalidProjectPath, Project, ProjectList
 
@@ -27,7 +27,7 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(title="Process Panel")
     projects = ProjectList()
-    picker: FolderPicker = pick_folder or WindowsFolderPicker()
+    picker: FolderPicker = pick_folder or TkFolderPicker()
 
     @app.get("/api/projects")
     async def list_projects() -> list[Project]:
