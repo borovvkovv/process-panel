@@ -1,10 +1,15 @@
 # process-panel
 
-The first project of the AgentKit meta-repository.
+Process Panel is a local Windows panel for the user's project folders.
 
 ## Rules
 
-This file must stand alone: copy every shared rule this project needs from AgentKit.
+- **Pull requests.** Open one pull request per issue and stop there. The owner approves it by comment and merges it. Only that comment counts as approval.
+- **Issues.** Track work in the GitHub repo `borovvkovv/process-panel`. Run `gh` inside this repository. Put the issue number in every commit message.
+- **Domain terms.** Read `GLOSSARY.md` before you name a domain concept in code, tests, issues, and documents. Use the glossary term. Skip the words the glossary avoids.
+- **Decisions.** Read the ADRs in `docs/adr/` that touch your area. If your change contradicts one, say so before you code.
+- **Folder picker.** Read `docs/research/0001-folder-picker.md` before you change `src/process_panel/dialog.py`. The project is replacing that ctypes layer.
+- **Language.** Write project documents and user-facing text in Russian. Write code, docstrings, commit messages, and AGENTS.md in English.
 
 ## Checking the panel
 
@@ -12,11 +17,16 @@ Run these checks from the repository root on Windows.
 
 ### Setup
 
-If `.venv` or `frontend/node_modules` is missing:
+If `.venv` is missing:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
+```
+
+If `frontend/node_modules` is missing:
+
+```powershell
 cd frontend
 npm install
 cd ..
@@ -24,7 +34,7 @@ cd ..
 
 `README.md` lists the required versions.
 
-`npm install` must include the dev dependencies. If `npm run typecheck` cannot find `vue-tsc`, unset `NODE_ENV` and run `npm install` again.
+`npm install` must include the dev dependencies. If `npm run typecheck` cannot find `vue-tsc`, run `Remove-Item Env:NODE_ENV -ErrorAction SilentlyContinue`. Then run `npm install` again in `frontend`.
 
 ### Automated checks
 
@@ -41,6 +51,8 @@ cd ..
 
 All checks must pass. `npm run build` writes `frontend/dist`; the backend serves that directory.
 
+The API tests use a fake folder picker. Keep them on that fake: the real dialog needs a human, so check it manually.
+
 ### Manual checks
 
 These steps need a human: the folder dialog is a native Windows window.
@@ -54,30 +66,12 @@ These steps need a human: the folder dialog is a native Windows window.
 7. Cancel the dialog. The list does not change.
 8. Stop the server with `Ctrl+C`.
 
-### API checks
-
-Start the server, then use `curl.exe` or another client.
-
-| Request                               | Expected result                         |
-| ------------------------------------- | --------------------------------------- |
-| `GET /api/projects`                   | 200 with `[]` before the first project  |
-| `POST /api/projects` new folder       | 201                                     |
-| `POST /api/projects` same folder      | 200; no duplicate                       |
-| `POST /api/projects` missing folder   | 400                                     |
-| `POST /api/folder-dialog`             | 200 with a path, or `null` after cancel |
-
-`POST /api/folder-dialog` opens the real dialog. A human must select or cancel it.
-
 ### Binding check
+
+Start the server from Manual checks, step 2. Then run:
 
 ```powershell
 netstat -ano | findstr :8765
 ```
 
-The server must listen on `127.0.0.1:8765`, not `0.0.0.0:8765`.
-
-The API tests use a fake folder picker. Do not add a test that opens the real dialog: it needs a human.
-
-## Status
-
-First version in progress: panel skeleton and project list.
+The output must show `127.0.0.1:8765`. Stop the server with `Ctrl+C`.

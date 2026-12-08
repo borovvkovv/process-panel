@@ -63,13 +63,7 @@ Vite проксирует `/api` на `http://127.0.0.1:8765`.
 
 ## Проверки
 
-```powershell
-.venv\Scripts\python -m pytest
-.venv\Scripts\python -m mypy
-.venv\Scripts\python -m ruff check src tests
-cd frontend
-npm run typecheck
-```
+Полный список проверок — в `AGENTS.md`, раздел «Automated checks». Запускайте команды из корня репозитория.
 
 ## Структура
 
